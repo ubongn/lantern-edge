@@ -330,6 +330,15 @@ export function App() {
             />
             <span>🔒 Privacy mode</span>
           </label>
+          <button
+            className="theme-toggle"
+            title="Toggle light / dark"
+            onClick={() => {
+              const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+              document.documentElement.dataset.theme = next
+              localStorage.setItem('lantern-theme', next)
+            }}
+          >🌗</button>
         </div>
       </header>
 
