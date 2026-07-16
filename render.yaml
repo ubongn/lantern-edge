@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: lantern-edge
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: QWEN_API_KEY
+        sync: false
+      - key: ALIBABA_OSS_ACCESS_KEY_ID
+        sync: false
+      - key: ALIBABA_OSS_ACCESS_KEY_SECRET
+        sync: false
+      - key: ALIBABA_OSS_REGION
+        value: "oss-cn-hangzhou"
+      - key: ALIBABA_OSS_BUCKET
+        value: "lantern-edge-sync"
+      - key: PORT
+        value: "8787"
