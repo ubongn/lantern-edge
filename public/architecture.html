@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lantern Edge — Architecture</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #e8eaf0;
+    --text: #14171f;
+    --text-2: #565f70;
+    --text-3: #8a93a3;
+    --lantern: #f59e0b;
+    --lantern-2: #d97706;
+    --lantern-soft: #fff6e6;
+    --cloud: #2f6df6;
+    --cloud-2: #1d4fd1;
+    --cloud-soft: #e8efff;
+    --ok: #12b76a;
+    --warn: #f79009;
+    --danger: #ef4444;
+    --purple: #8b5cf6;
+    --purple-soft: #f3eeff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 40px 20px;
+    line-height: 1.6;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+  .subtitle { color: var(--text-3); font-size: 15px; margin-bottom: 40px; }
+
+  .diagram {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 4px 24px rgba(20,24,35,0.06);
+  }
+
+  /* Layer labels */
+  .layer-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .layer { margin-bottom: 12px; }
+
+  /* Boxes */
+  .box-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .box {
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    border: 2px solid;
+    min-width: 180px;
+    position: relative;
+  }
+  .box-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .box-desc { font-size: 12px; color: var(--text-2); }
+
+  .box-edge { border-color: var(--lantern); background: var(--lantern-soft); }
+  .box-cloud { border-color: var(--cloud); background: var(--cloud-soft); }
+  .box-policy { border-color: var(--purple); background: var(--purple-soft); }
+  .box-server { border-color: var(--text-3); background: #f0f2f5; }
+  .box-deferred { border-color: var(--warn); background: #fff8ec; }
+
+  .emoji { font-size: 24px; margin-bottom: 6px; }
+
+  /* Arrows */
+  .arrow {
+    text-align: center;
+    font-size: 24px;
+    color: var(--text-3);
+    padding: 8px 0;
+  }
+  .arrow-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+    background: var(--card);
+    padding: 2px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  /* Path legend */
+  .legend {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+  .legend h3 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .path {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .path-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: white;
+  }
+  .path-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .path-content p { font-size: 12px; color: var(--text-2); }
+
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+  .badges { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+  .badge {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .badge-alibaba { background: #ff6a00; color: white; }
+  .badge-qwen { background: var(--cloud); color: white; }
+  .badge-webgpu { background: var(--lantern); color: white; }
+
+  /* Animations */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    animation: pulse 2s infinite;
+    margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔥 Lantern Edge — Architecture</h1>
+  <p class="subtitle">Offline-first edge AI agent · Real Qwen models on-device (WebGPU), graceful degradation, cross-device sync</p>
+
+  <div class="diagram">
+
+    <!-- Layer 1: Browser / Edge -->
+    <div class="layer">
+      <div class="layer-label">🖥️ Browser (Client / Edge Device)</div>
+      <div class="box-row">
+        <div class="box box-edge">
+          <div class="emoji">🧠</div>
+          <div class="box-title">WebLLM Engine</div>
+          <div class="box-desc">Qwen2.5 0.5B–3B<br>runs via WebGPU<br>0 server calls</div>
+        </div>
+        <div class="box box-edge">
+          <div class="emoji">🧮</div>
+          <div class="box-title">On-Device Tools</div>
+          <div class="box-desc">Time · Calculator · Notes<br>No cloud needed<br>Works fully offline</div>
+        </div>
+        <div class="box box-edge">
+          <div class="emoji">⏳</div>
+          <div class="box-title">Deferred Queue</div>
+          <div class="box-desc">Stores tasks when offline<br>Auto-executes on reconnect<br>Survives disconnects</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <span class="arrow-label">↑↓ user input · streaming tokens · tool results</span>
+    </div>
+
+    <!-- Layer 2: Classifier + Policy -->
+    <div class="layer">
+      <div class="layer-label">🧭 Routing Layer (Browser — Model-Free Classifier + Degradation Policy)</div>
+      <div class="box-row">
+        <div class="box box-policy">
+          <div class="emoji">📊</div>
+          <div class="box-title">Task Classifier</div>
+          <div class="box-desc">Scores complexity, capabilities,<br>privacy & reasoning depth<br>(no LLM call needed)</div>
+        </div>
+        <div class="box box-policy">
+          <div class="emoji">🔀</div>
+          <div class="box-title">Degradation Policy</div>
+          <div class="box-desc">decideRoute(): edge-first →<br>escalate to cloud → or<br>defer to queue</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <span class="arrow-label">→ Route A (edge) · Route B (cloud) · Route C (defer)</span>
+    </div>
+
+    <!-- Layer 3: Server -->
+    <div class="layer">
+      <div class="layer-label">⚙️ Express Server (Node.js — secrets stay server-side)</div>
+      <div class="box-row">
+        <div class="box box-server">
+          <div class="emoji">☁️</div>
+          <div class="box-title">Qwen Cloud Proxy</div>
+          <div class="box-desc">DashScope streaming (SSE)<br>qwen-turbo / plus / max<br>API key never leaves server</div>
+        </div>
+        <div class="box box-server">
+          <div class="emoji">🔄</div>
+          <div class="box-title">OSS Sync</div>
+          <div class="box-desc">Alibaba Cloud OSS<br>Conversation + state sync<br>Local-disk fallback</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <span class="arrow-label">→ external API calls</span>
+    </div>
+
+    <!-- Layer 4: External Cloud -->
+    <div class="layer">
+      <div class="layer-label">☁️ External Cloud Services</div>
+      <div class="box-row">
+        <div class="box box-cloud">
+          <div class="emoji">🤖</div>
+          <div class="box-title">Qwen Cloud (DashScope)</div>
+          <div class="box-desc">dashscope-intl.aliyuncs.com<br>OpenAI-compatible API<br>Streaming completions</div>
+        </div>
+        <div class="box box-cloud">
+          <div class="emoji">📦</div>
+          <div class="box-title">Alibaba Cloud OSS</div>
+          <div class="box-desc">Bucket: lantern-edge-sync<br>Cross-device memory<br>Conversation persistence</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Routing Paths -->
+    <div class="legend">
+      <h3>🔀 The Four Routing Paths</h3>
+      <div class="paths">
+        <div class="path">
+          <div class="path-num" style="background: var(--lantern);">A</div>
+          <div class="path-content">
+            <h4>Edge (Offline)</h4>
+            <p>Simple tasks → handled by on-device WebGPU model + local tools. Zero network calls. <span style="color: var(--ok); font-weight: 600;">Works fully offline.</span></p>
+          </div>
+        </div>
+        <div class="path">
+          <div class="path-num" style="background: var(--cloud);">B</div>
+          <div class="path-content">
+            <h4>Cloud (Online)</h4>
+            <p>Complex tasks → escalate to Qwen Cloud via server proxy. API key stays server-side. Streams tokens back to browser.</p>
+          </div>
+        </div>
+        <div class="path">
+          <div class="path-num" style="background: var(--warn);">C</div>
+          <div class="path-content">
+            <h4>Deferred (Offline + Complex)</h4>
+            <p>Hard task while offline → stored in deferred queue. Auto-executes via Qwen Cloud when connection restores.</p>
+          </div>
+        </div>
+        <div class="path">
+          <div class="path-num" style="background: var(--purple);">D</div>
+          <div class="path-content">
+            <h4>Sync (On Reconnect)</h4>
+            <p>Conversations + agent state synced to Alibaba Cloud OSS. Pick up on any device. Local-disk fallback when OSS unavailable.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="legend">
+      <h3>📊 Project Metrics</h3>
+      <div class="paths">
+        <div class="path" style="justify-content: center; text-align: center;">
+          <div class="path-content">
+            <h4 style="font-size: 22px; color: var(--lantern);">35</h4>
+            <p>Tests passing</p>
+          </div>
+        </div>
+        <div class="path" style="justify-content: center; text-align: center;">
+          <div class="path-content">
+            <h4 style="font-size: 22px; color: var(--cloud);">5</h4>
+            <p>Qwen edge models</p>
+          </div>
+        </div>
+        <div class="path" style="justify-content: center; text-align: center;">
+          <div class="path-content">
+            <h4 style="font-size: 22px; color: var(--purple);">4</h4>
+            <p>Routing paths</p>
+          </div>
+        </div>
+        <div class="path" style="justify-content: center; text-align: center;">
+          <div class="path-content">
+            <h4 style="font-size: 22px; color: var(--ok);">100%</h4>
+            <p>Offline-capable core</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p><span class="live-dot"></span> Built for Qwen Cloud Global AI Hackathon · EdgeAgent Track</p>
+    <div class="badges">
+      <span class="badge badge-webgpu">WebGPU</span>
+      <span class="badge badge-alibaba">Alibaba Cloud OSS</span>
+      <span class="badge badge-qwen">Qwen Cloud</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 724" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Lantern Edge architecture diagram">
+  <title>Lantern Edge — Architecture</title>
+  <desc>Offline-first edge AI agent. A model-free classifier and degradation policy run in the browser. Easy tasks use a real Qwen model on-device via WebGPU (WebLLM). Hard tasks escalate through the Lantern server to Qwen Cloud (DashScope). Conversation memory syncs to Alibaba Cloud OSS. When offline and a task is beyond the local model, it runs best-effort locally and queues a cloud refinement that drains on reconnect.</desc>
+
+  <defs>
+    <!-- light themed backgrounds -->
+    <linearGradient id="edgeBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8ee"/><stop offset="100%" stop-color="#fdf1dd"/>
+    </linearGradient>
+    <linearGradient id="serverBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7f8fa"/><stop offset="100%" stop-color="#eef0f4"/>
+    </linearGradient>
+    <linearGradient id="cloudBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eef4ff"/><stop offset="100%" stop-color="#e2ecff"/>
+    </linearGradient>
+
+    <!-- arrowheads, one per flow colour -->
+    <marker id="ah-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea7a0c"/></marker>
+    <marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6df6"/></marker>
+    <marker id="ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#12b76a"/></marker>
+    <marker id="ah-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b94a3"/></marker>
+
+    <!-- soft card shadow -->
+    <filter id="cardShadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1a1d24" flood-opacity="0.07"/>
+    </filter>
+
+    <style>
+      .card{fill:#ffffff;stroke-width:1}
+      .ttl{font-size:23px;font-weight:700;letter-spacing:-0.01em;fill:#1a1d24}
+      .sub{font-size:12.5px;fill:#5a6473}
+      .hdr{font-size:12.5px;font-weight:700;letter-spacing:0.04em}
+      .nt{font-size:13px;font-weight:600;fill:#1a1d24}
+      .nd{font-size:10.6px;fill:#5a6473}
+      .pill{font-size:10px;font-weight:700;letter-spacing:0.05em}
+      .elbl{font-size:10.6px;font-weight:600}
+      .lg{font-size:11.5px;fill:#3c4452}
+    </style>
+  </defs>
+
+  <!-- canvas -->
+  <rect width="1060" height="724" fill="#f6f7f9"/>
+  <rect x="0" y="0" width="1060" height="724" fill="url(#cloud)" opacity="0"/>
+  <radialGradient id="cloud" cx="80%" cy="0%" r="75%"><stop offset="0%" stop-color="#fff4e0" stop-opacity="0.7"/><stop offset="100%" stop-color="#fff4e0" stop-opacity="0"/></radialGradient>
+  <rect x="0" y="0" width="1060" height="724" fill="url(#cloud)"/>
+
+  <!-- title -->
+  <text x="40" y="42" class="ttl">Lantern Edge · Architecture</text>
+  <text x="40" y="62" class="sub">An offline-first edge agent — real Qwen models on-device, graceful degradation, cloud orchestration.</text>
+
+  <!-- band backgrounds -->
+  <rect x="28"  y="84" width="358" height="572" rx="18" fill="url(#edgeBand)" stroke="#f4d9ad"/>
+  <rect x="404" y="84" width="252" height="572" rx="18" fill="url(#serverBand)" stroke="#e0e3ea"/>
+  <rect x="680" y="84" width="352" height="572" rx="18" fill="url(#cloudBand)" stroke="#c9d8fb"/>
+
+  <!-- column headers -->
+  <g>
+    <rect x="44"  y="100" width="118" height="22" rx="11" fill="#fde7c4"/>
+    <text x="103" y="115" class="pill" fill="#9a5b06" text-anchor="middle">EDGE · BROWSER</text>
+    <rect x="420" y="100" width="138" height="22" rx="11" fill="#e3e7ee"/>
+    <text x="489" y="115" class="pill" fill="#475063" text-anchor="middle">LANTERN SERVER</text>
+    <rect x="696" y="100" width="116" height="22" rx="11" fill="#d6e3ff"/>
+    <text x="754" y="115" class="pill" fill="#1d4fd1" text-anchor="middle">QWEN CLOUD</text>
+  </g>
+
+  <!-- ===================== EDGE column ===================== -->
+  <!-- E1 input -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="56" y="138" width="302" height="58" rx="12" stroke="#f0c98f"/>
+  </g>
+  <text x="76" y="163" class="nt">💻 User message</text>
+  <text x="76" y="181" class="nd">“Calculate 1284 × 37 + 99” · works fully offline</text>
+
+  <!-- E2 classifier -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="56" y="214" width="302" height="70" rx="12" stroke="#f0c98f"/>
+  </g>
+  <text x="76" y="239" class="nt">🔍 Classifier · model-free</text>
+  <text x="76" y="257" class="nd">No LLM call. Scores complexity, capabilities,</text>
+  <text x="76" y="271" class="nd">reasoning depth, privacy &amp; token budget.</text>
+
+  <!-- E3 policy -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="56" y="300" width="302" height="70" rx="12" stroke="#f0c98f"/>
+  </g>
+  <text x="76" y="325" class="nt">🧭 Policy engine · decideRoute()</text>
+  <text x="76" y="343" class="nd">Edge-first by default · escalate to cloud when the</text>
+  <text x="76" y="357" class="nd">quality gap justifies it · privacy → force on-device.</text>
+
+  <!-- E4 local brain -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="56" y="392" width="302" height="82" rx="12" stroke="#f0c98f"/>
+  </g>
+  <rect x="64" y="400" width="92" height="17" rx="8.5" fill="#fde7c4"/>
+  <text x="110" y="412" class="pill" fill="#9a5b06" text-anchor="middle">ON-DEVICE</text>
+  <text x="76" y="437" class="nt">🧠 Local brain · WebLLM + WebGPU</text>
+  <text x="76" y="455" class="nd">Real Qwen2.5 0.5B–3B / Qwen3 quantized models.</text>
+  <text x="76" y="469" class="nd">Inference stays private — no network after model load.</text>
+
+  <!-- E5 tools -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="56" y="490" width="302" height="58" rx="12" stroke="#f0c98f"/>
+  </g>
+  <text x="76" y="515" class="nt">🛠️ On-device tools</text>
+  <text x="76" y="533" class="nd">time · safe calc (no eval) · notes — work offline.</text>
+
+  <!-- E6 deferred queue -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="56" y="562" width="302" height="72" rx="12" stroke="#9ad8b9"/>
+  </g>
+  <rect x="64" y="570" width="116" height="17" rx="8.5" fill="#d3f5e3"/>
+  <text x="122" y="582" class="pill" fill="#0e7a4a" text-anchor="middle">DEGRADATION</text>
+  <text x="76" y="607" class="nt">⏳ Deferred refinement queue</text>
+  <text x="76" y="625" class="nd">Offline + over-local-head → run best-effort now,</text>
+  <text x="76" y="639" class="nd">queue a cloud refine, drain automatically on reconnect.</text>
+
+  <!-- ===================== SERVER column ===================== -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="420" y="138" width="220" height="64" rx="12" stroke="#d4d8e0"/>
+  </g>
+  <text x="530" y="166" class="nt" text-anchor="middle">Lantern API · Express</text>
+  <text x="530" y="184" class="nd" text-anchor="middle">Cloud bridge · keys never reach the browser</text>
+
+  <!-- S2 chat -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="420" y="300" width="220" height="70" rx="12" stroke="#bcd2fb"/>
+  </g>
+  <text x="440" y="325" class="nt">POST /api/chat · SSE</text>
+  <text x="440" y="343" class="nd">Streams Qwen Cloud tokens back</text>
+  <text x="440" y="357" class="nd">to the agent loop as a CompleteFn.</text>
+
+  <!-- S3 sync -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="420" y="442" width="220" height="70" rx="12" stroke="#a7e2c4"/>
+  </g>
+  <text x="440" y="467" class="nt">GET / PUT /api/sync</text>
+  <text x="440" y="485" class="nd">Conversation memory &amp; deferred log</text>
+  <text x="440" y="499" class="nd">persist across devices.</text>
+
+  <!-- S4 secrets -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="420" y="582" width="220" height="52" rx="12" stroke="#d4d8e0"/>
+  </g>
+  <text x="530" y="606" class="nt" text-anchor="middle">🔐 Secrets stay server-side</text>
+  <text x="530" y="623" class="nd" text-anchor="middle">QWEN_API_KEY · Alibaba OSS creds</text>
+
+  <!-- ===================== CLOUD column ===================== -->
+  <!-- C1 Qwen -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="700" y="300" width="312" height="70" rx="12" stroke="#9fbcf6"/>
+  </g>
+  <rect x="710" y="308" width="120" height="17" rx="8.5" fill="#d6e3ff"/>
+  <text x="770" y="320" class="pill" fill="#1d4fd1" text-anchor="middle">DASHSCOPE</text>
+  <text x="720" y="345" class="nt">☁️ Qwen Cloud</text>
+  <text x="720" y="361" class="nd" style="fill:#5a6473">qwen-turbo · plus · max · long</text>
+
+  <!-- C2 OSS -->
+  <g filter="url(#cardShadow)">
+    <rect class="card" x="700" y="442" width="312" height="70" rx="12" stroke="#8fd6b3"/>
+  </g>
+  <rect x="710" y="450" width="150" height="17" rx="8.5" fill="#d3f5e3"/>
+  <text x="785" y="462" class="pill" fill="#0e7a4a" text-anchor="middle">ALIBABA CLOUD</text>
+  <text x="720" y="487" class="nt">🗂️ Object Storage (OSS)</text>
+  <text x="720" y="503" class="nd">Conversation &amp; memory backup · cross-device continuity</text>
+
+  <!-- ===================== ARROWS ===================== -->
+  <!-- vertical edge flow (slate) -->
+  <path d="M207,196 L207,210" fill="none" stroke="#8b94a3" stroke-width="1.6" marker-end="url(#ah-slate)"/>
+  <path d="M207,284 L207,296" fill="none" stroke="#8b94a3" stroke-width="1.6" marker-end="url(#ah-slate)"/>
+  <!-- route -> local brain (amber, edge path) -->
+  <path d="M150,370 L150,388" fill="none" stroke="#ea7a0c" stroke-width="2.2" marker-end="url(#ah-amber)"/>
+  <!-- local brain -> tools -->
+  <path d="M207,474 L207,486" fill="none" stroke="#8b94a3" stroke-width="1.6" marker-end="url(#ah-slate)"/>
+
+  <!-- route -> server chat (blue, cloud path / escalate) -->
+  <path d="M358,335 C388,335 390,335 416,335" fill="none" stroke="#2f6df6" stroke-width="2.2" marker-end="url(#ah-blue)"/>
+  <!-- server chat -> Qwen -->
+  <path d="M640,335 L696,335" fill="none" stroke="#2f6df6" stroke-width="2.2" marker-end="url(#ah-blue)"/>
+  <!-- stream back (blue, dashed) -->
+  <path d="M696,350 C670,372 666,372 640,352" fill="none" stroke="#2f6df6" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#ah-blue)" opacity="0.7"/>
+
+  <!-- deferred queue -> server chat (green dashed, drains on reconnect) -->
+  <path d="M358,598 C392,598 390,360 416,360" fill="none" stroke="#12b76a" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#ah-green)"/>
+  <!-- edge sync -> server sync (green) -->
+  <path d="M358,520 C392,520 390,477 416,477" fill="none" stroke="#12b76a" stroke-width="2.2" marker-end="url(#ah-green)"/>
+  <!-- server sync -> OSS (green, bidirectional) -->
+  <path d="M640,477 L696,477" fill="none" stroke="#12b76a" stroke-width="2.2" marker-end="url(#ah-green)"/>
+  <path d="M696,489 C672,506 666,506 640,489" fill="none" stroke="#12b76a" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#ah-green)" opacity="0.7"/>
+
+  <!-- edge flow labels -->
+  <text x="159" y="382" class="elbl" fill="#9a5b06">① edge-first</text>
+  <text x="372" y="328" class="elbl" fill="#1d4fd1">② escalate (online)</text>
+  <text x="372" y="513" class="elbl" fill="#0e7a4a">④ sync memory</text>
+  <text x="372" y="592" class="elbl" fill="#0e7a4a">③ drain on reconnect</text>
+
+  <!-- ===================== LEGEND ===================== -->
+  <g transform="translate(40,672)">
+    <rect x="-8" y="-20" width="984" height="44" rx="12" fill="#ffffff" stroke="#e7e9ee"/>
+    <text x="6" y="6" class="hdr" fill="#5a6473">FLOWS</text>
+    <g transform="translate(78,2)">
+      <line x1="0" y1="0" x2="30" y2="0" stroke="#ea7a0c" stroke-width="2.2"/>
+      <text x="38" y="4" class="lg">① Edge path — trivial &amp; capable tasks run fully on-device (offline-safe).</text>
+    </g>
+    <g transform="translate(78,20)">
+      <line x1="0" y1="0" x2="30" y2="0" stroke="#2f6df6" stroke-width="2.2"/>
+      <text x="38" y="4" class="lg">② Cloud path — hard tasks escalate to Qwen Cloud via the server proxy.</text>
+    </g>
+    <g transform="translate(560,2)">
+      <line x1="0" y1="0" x2="30" y2="0" stroke="#12b76a" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <text x="38" y="4" class="lg">③ Degradation — offline + over-head: best-effort now, refine later.</text>
+    </g>
+    <g transform="translate(560,20)">
+      <line x1="0" y1="0" x2="30" y2="0" stroke="#12b76a" stroke-width="2.2"/>
+      <text x="38" y="4" class="lg">④ Sync — conversation &amp; memory to Alibaba Cloud OSS, cross-device.</text>
+    </g>
+  </g>
+</svg>
