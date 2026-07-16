@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+.vite/
+web-llm-cache/
+coverage/
+
+# Lantern local-disk sync fallback (runtime state, not source)
+.lantern-data/

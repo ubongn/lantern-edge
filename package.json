@@ -1,0 +1,42 @@
+{
+  "name": "lantern-edge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lantern — an offline-first edge AI agent. Real Qwen models run on-device (WebGPU), degrade gracefully when offline, sync to Qwen Cloud + Alibaba Cloud when online.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lantern Team",
+  "scripts": {
+    "dev": "concurrently -n web,api -c magenta,yellow \"npm run dev:web\" \"npm run dev:api\"",
+    "dev:web": "vite",
+    "dev:api": "tsx watch server/index.ts",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "tsx server/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.84",
+    "ali-oss": "^6.23.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "openai": "^4.77.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
