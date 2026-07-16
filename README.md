@@ -195,4 +195,4 @@ Covered behaviours include: edge-first routing, cloud escalation, **offline best
 
 ## 📜 License
 
-[MIT](LICENSE) © Lantern Team
+[MIT](LICENSE) © Ubong
