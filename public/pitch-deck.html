@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lantern Edge — Pitch Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #e8eaf0;
+    --text: #14171f;
+    --text-2: #565f70;
+    --text-3: #8a93a3;
+    --lantern: #f59e0b;
+    --lantern-2: #d97706;
+    --lantern-soft: #fff6e6;
+    --cloud: #2f6df6;
+    --cloud-2: #1d4fd1;
+    --cloud-soft: #e8efff;
+    --ok: #12b76a;
+    --warn: #f79009;
+    --danger: #ef4444;
+    --purple: #8b5cf6;
+    --purple-soft: #f3eeff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .deck { height: 100vh; width: 100vw; position: relative; overflow: hidden; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 80px 70px;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.6s cubic-bezier(0.4,0,0.2,1), transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    pointer-events: none;
+    z-index: 0;
+    overflow-y: auto;
+  }
+
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; z-index: 1; }
+  .slide.prev { transform: translateX(-40px); }
+
+  .progress-track { position: fixed; bottom: 0; left: 0; right: 0; height: 4px; background: var(--border); z-index: 100; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--lantern), var(--cloud)); transition: width 0.4s ease; }
+
+  .counter { position: fixed; bottom: 18px; right: 30px; font-size: 13px; color: var(--text-3); font-weight: 600; z-index: 100; }
+  .hint { position: fixed; bottom: 18px; left: 30px; font-size: 11px; color: var(--text-3); z-index: 100; opacity: 0.6; }
+
+  .eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--lantern); margin-bottom: 12px; text-align: center; }
+  .slide-number { position: absolute; top: 30px; left: 50px; font-size: 14px; font-weight: 800; color: var(--border); }
+
+  h1 { font-size: 52px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; }
+  h2 { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 20px; text-align: center; }
+  h3 { font-size: 18px; font-weight: 700; }
+  p { font-size: 18px; color: var(--text-2); line-height: 1.65; }
+
+  /* Slide 1: Title */
+  .title-slide { text-align: center; }
+  .title-slide .logo { font-size: 72px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .title-slide .tagline { font-size: 20px; color: var(--text-2); margin-top: 12px; font-weight: 500; }
+  .title-slide .meta { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+  .meta .pill { font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text-2); }
+  .meta .pill.accent { background: var(--lantern); color: white; border-color: var(--lantern); }
+
+  /* Slide 2: Problem */
+  .big-statement { font-size: 26px; font-weight: 800; text-align: center; max-width: 700px; line-height: 1.4; color: var(--text); }
+  .big-statement .danger { color: var(--danger); }
+  .big-statement .crossed { text-decoration: line-through; text-decoration-color: var(--danger); color: var(--text-3); }
+  .problem-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; max-width: 880px; margin-top: 32px; }
+  .problem-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 20px; text-align: center; box-shadow: 0 2px 12px rgba(20,24,35,0.04); }
+  .problem-card .icon { font-size: 32px; margin-bottom: 10px; }
+  .problem-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .problem-card p { font-size: 13px; }
+
+  /* Slide 3: Solution */
+  .solution-layout { display: flex; gap: 40px; align-items: center; max-width: 1000px; }
+  .solution-left { flex: 1; }
+  .solution-right { flex: 1; }
+  .brain-tier { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 12px; margin-bottom: 10px; border: 2px solid; }
+  .brain-tier .emoji { font-size: 26px; }
+  .brain-tier .label { font-size: 14px; font-weight: 700; }
+  .brain-tier .desc { font-size: 12px; color: var(--text-2); }
+  .brain-tier .badge { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: white; white-space: nowrap; }
+  .tier-1 { border-color: var(--ok); background: #e8faf0; }
+  .tier-1 .badge { background: var(--ok); }
+  .tier-2 { border-color: var(--lantern); background: var(--lantern-soft); }
+  .tier-2 .badge { background: var(--lantern); }
+  .tier-3 { border-color: var(--cloud); background: var(--cloud-soft); }
+  .tier-3 .badge { background: var(--cloud); }
+  .tier-4 { border-color: var(--warn); background: #fff8ec; }
+  .tier-4 .badge { background: var(--warn); }
+
+  /* Slide 4: Architecture */
+  .arch-diagram { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; max-width: 880px; box-shadow: 0 4px 24px rgba(20,24,35,0.06); }
+  .arch-layer { margin-bottom: 6px; }
+  .arch-layer-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 6px; }
+  .arch-boxes { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .arch-box { border-radius: 10px; padding: 12px 16px; text-align: center; border: 2px solid; min-width: 150px; }
+  .arch-box .ae { font-size: 20px; }
+  .arch-box .at { font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .arch-box .ad { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+  .ab-edge { border-color: var(--lantern); background: var(--lantern-soft); }
+  .ab-policy { border-color: var(--purple); background: var(--purple-soft); }
+  .ab-server { border-color: var(--text-3); background: #f0f2f5; }
+  .ab-cloud { border-color: var(--cloud); background: var(--cloud-soft); }
+  .arch-arrow { text-align: center; color: var(--text-3); font-size: 18px; padding: 2px 0; }
+
+  /* Slide 5: Degradation Flow */
+  .flow-steps { display: flex; flex-direction: column; gap: 10px; max-width: 850px; width: 100%; }
+  .flow-step { display: flex; align-items: center; gap: 18px; padding: 16px 22px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: 0 2px 8px rgba(20,24,35,0.03); opacity: 0; transform: translateY(20px); }
+  .slide.active .flow-step { animation: slideIn 0.5s forwards; }
+  .slide.active .flow-step:nth-child(1) { animation-delay: 0.15s; }
+  .slide.active .flow-step:nth-child(2) { animation-delay: 0.4s; }
+  .slide.active .flow-step:nth-child(3) { animation-delay: 0.65s; }
+  .slide.active .flow-step:nth-child(4) { animation-delay: 0.9s; }
+  .slide.active .flow-step:nth-child(5) { animation-delay: 1.15s; }
+  @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+  .flow-num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: white; }
+  .flow-content { flex: 1; }
+  .flow-content h3 { font-size: 15px; font-weight: 700; }
+  .flow-content p { font-size: 13px; margin-top: 2px; }
+  .flow-tag { font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+
+  /* Slide 6: Qwen Cloud */
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 900px; }
+  .feature-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: 0 2px 12px rgba(20,24,35,0.04); }
+  .feature-card .fe { font-size: 28px; margin-bottom: 8px; }
+  .feature-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .feature-card p { font-size: 13px; }
+  .feature-card .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-top: 8px; }
+  .feature-card code { font-size: 12px; background: var(--bg); padding: 2px 6px; border-radius: 4px; font-family: 'SF Mono', monospace; color: var(--cloud-2); }
+
+  /* Slide 7: Alibaba OSS */
+  .sync-diagram { display: flex; align-items: center; gap: 36px; justify-content: center; margin-top: 16px; }
+  .sync-node { background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 22px 28px; text-align: center; box-shadow: 0 2px 12px rgba(20,24,35,0.04); }
+  .sync-node .se { font-size: 32px; }
+  .sync-node h3 { font-size: 14px; margin-top: 6px; }
+  .sync-node p { font-size: 12px; margin-top: 4px; }
+  .sync-arrows { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .sync-arrow { font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--card); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); }
+
+  /* Slide 8: Track Fit */
+  .track-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; max-width: 920px; }
+  .track-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--lantern); border-radius: 12px; padding: 22px; }
+  .track-card .te { font-size: 26px; margin-bottom: 8px; }
+  .track-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .track-card p { font-size: 13px; }
+
+  /* Slide 9: Stats */
+  .stats-row { display: flex; gap: 44px; justify-content: center; margin-top: 24px; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 56px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+  .stat .label { font-size: 14px; color: var(--text-2); margin-top: 6px; font-weight: 500; }
+  .tech-stack { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 36px; }
+  .tech-stack .pill { font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text-2); }
+
+  /* Slide 10: Closing */
+  .closing { text-align: center; }
+  .closing .logo { font-size: 56px; margin-bottom: 12px; }
+  .closing h2 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+  .closing p { font-size: 18px; }
+  .closing .links { display: flex; gap: 14px; justify-content: center; margin-top: 28px; }
+  .link-btn { font-size: 14px; font-weight: 600; padding: 12px 26px; border-radius: 10px; text-decoration: none; border: 2px solid; }
+  .link-primary { background: var(--lantern); color: white; border-color: var(--lantern); }
+  .link-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+
+  /* Nav */
+  .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: var(--text-2); z-index: 100; box-shadow: 0 2px 8px rgba(20,24,35,0.08); user-select: none; }
+  .nav-arrow:hover { background: var(--text); color: white; }
+  .nav-prev { left: 16px; }
+  .nav-next { right: 16px; }
+
+  .auto-play { position: fixed; top: 18px; right: 28px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); z-index: 100; cursor: pointer; user-select: none; }
+  .auto-play .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- Slide 1: Title -->
+  <div class="slide title-slide active" data-slide="0">
+    <div class="logo">🔥</div>
+    <h1>Lantern Edge</h1>
+    <p class="tagline">Offline-first edge AI agent with graceful degradation</p>
+    <div class="meta">
+      <span class="pill accent">Track 5 · EdgeAgent</span>
+      <span class="pill">Qwen Cloud Global AI Hackathon</span>
+      <span class="pill">MIT License</span>
+    </div>
+  </div>
+
+  <!-- Slide 2: Problem -->
+  <div class="slide" data-slide="1">
+    <div class="slide-number">01</div>
+    <div class="eyebrow">The Problem</div>
+    <p class="big-statement">
+      Every AI agent today is a thin wrapper around a cloud API.<br>
+      When the network drops — the agent <span class="crossed">responds</span> <span class="danger">dies.</span>
+    </p>
+    <div class="problem-cards">
+      <div class="problem-card"><div class="icon">🏭</div><h3>Factory Floor</h3><p>Machines run 24/7. Network doesn't. Agent freezes.</p></div>
+      <div class="problem-card"><div class="icon">🏥</div><h3>Rural Clinic</h3><p>Spotty connectivity. Critical assistant unavailable.</p></div>
+      <div class="problem-card"><div class="icon">✈️</div><h3>In Transit</h3><p>Plane, train, subway. No bars = no intelligence.</p></div>
+    </div>
+  </div>
+
+  <!-- Slide 3: Solution -->
+  <div class="slide" data-slide="2">
+    <div class="slide-number">02</div>
+    <div class="eyebrow">The Solution</div>
+    <h2>Route every task to the<br>cheapest brain that works</h2>
+    <div class="solution-layout">
+      <div class="solution-left">
+        <p style="font-size: 16px; line-height: 1.7;">
+          A <strong>model-free classifier</strong> analyzes each task — complexity,
+          capabilities, privacy, reasoning depth — using pure functions. No LLM
+          call needed for the decision.
+          <br><br>
+          It then routes to the right tier:<br>
+          <strong style="color: var(--ok);">local tools</strong> →
+          <strong style="color: var(--lantern);">edge model</strong> →
+          <strong style="color: var(--cloud);">Qwen Cloud</strong> →
+          or <strong style="color: var(--warn);">deferred queue</strong>.
+        </p>
+      </div>
+      <div class="solution-right">
+        <div class="brain-tier tier-1"><span class="emoji">⚡</span><div><div class="label">Tier 0 · Local Tools</div><div class="desc">Time · Calculator · Notes</div></div><span class="badge">0ms · 0 net</span></div>
+        <div class="brain-tier tier-2"><span class="emoji">🧠</span><div><div class="label">Tier 1 · Edge Model</div><div class="desc">Qwen2.5 0.5B–3B via WebGPU</div></div><span class="badge">On-device</span></div>
+        <div class="brain-tier tier-3"><span class="emoji">☁️</span><div><div class="label">Tier 2 · Qwen Cloud</div><div class="desc">qwen-turbo / plus / max</div></div><span class="badge">Streaming</span></div>
+        <div class="brain-tier tier-4"><span class="emoji">⏳</span><div><div class="label">Tier 3 · Deferred</div><div class="desc">Queue → refine on reconnect</div></div><span class="badge">Resilient</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: Architecture -->
+  <div class="slide" data-slide="3">
+    <div class="slide-number">03</div>
+    <div class="eyebrow">Architecture</div>
+    <h2>Three layers, four routing paths</h2>
+    <div class="arch-diagram">
+      <div class="arch-layer">
+        <div class="arch-layer-label">🖥️ Browser (Edge Device)</div>
+        <div class="arch-boxes">
+          <div class="arch-box ab-edge"><div class="ae">🧠</div><div class="at">WebLLM Engine</div><div class="ad">Qwen 0.5B–3B · WebGPU</div></div>
+          <div class="arch-box ab-edge"><div class="ae">🧮</div><div class="at">Local Tools</div><div class="ad">Time · Calc · Notes</div></div>
+          <div class="arch-box ab-edge"><div class="ae">⏳</div><div class="at">Deferred Queue</div><div class="ad">Auto-drains on reconnect</div></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">🧭 Routing Layer (Model-Free)</div>
+        <div class="arch-boxes">
+          <div class="arch-box ab-policy"><div class="ae">📊</div><div class="at">Task Classifier</div><div class="ad">Complexity · Privacy · Reasoning</div></div>
+          <div class="arch-box ab-policy"><div class="ae">🔀</div><div class="at">Degradation Policy</div><div class="ad">decideRoute() → edge / cloud / defer</div></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">⚙️ Express Server</div>
+        <div class="arch-boxes">
+          <div class="arch-box ab-server"><div class="ae">☁️</div><div class="at">Qwen Cloud Proxy</div><div class="ad">DashScope SSE streaming</div></div>
+          <div class="arch-box ab-server"><div class="ae">🔄</div><div class="at">OSS Sync</div><div class="ad">Alibaba Cloud OSS</div></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">☁️ External Cloud</div>
+        <div class="arch-boxes">
+          <div class="arch-box ab-cloud"><div class="ae">🤖</div><div class="at">Qwen Cloud</div><div class="ad">DashScope Intl API</div></div>
+          <div class="arch-box ab-cloud"><div class="ae">📦</div><div class="at">Alibaba OSS</div><div class="ad">oss-cn-hangzhou</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Degradation Flow -->
+  <div class="slide" data-slide="4">
+    <div class="slide-number">04</div>
+    <div class="eyebrow">The Killer Feature</div>
+    <h2>Graceful degradation, not failure</h2>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-num" style="background: var(--cloud);">1</div>
+        <div class="flow-content"><h3>Online → Qwen Cloud streams the answer</h3><p>Complex task routes to Qwen Cloud. Real streaming tokens via DashScope SSE proxy.</p></div>
+        <span class="flow-tag" style="background: var(--cloud-soft); color: var(--cloud);">☁️ Cloud</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="background: var(--lantern);">2</div>
+        <div class="flow-content"><h3>Load Qwen2.5 0.5B on-device via WebGPU</h3><p>Real model weights downloaded once, then cached. Runs fully on the GPU — zero server calls.</p></div>
+        <span class="flow-tag" style="background: var(--lantern-soft); color: var(--lantern-2);">🧠 Edge</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="background: var(--danger);">3</div>
+        <div class="flow-content"><h3>Go offline → edge model keeps answering</h3><p>Connection drops. Simple tasks use local tools instantly. Complex tasks run on the edge model — best-effort, no crash.</p></div>
+        <span class="flow-tag" style="background: #fee; color: var(--danger);">📴 Offline</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="background: var(--warn);">4</div>
+        <div class="flow-content"><h3>Hard task while offline → deferred queue</h3><p>Task too complex for the edge model? Instead of failing, it's stored locally. Tagged ⏳ for cloud refinement.</p></div>
+        <span class="flow-tag" style="background: #fff8ec; color: var(--warn);">⏳ Deferred</span>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="background: var(--ok);">5</div>
+        <div class="flow-content"><h3>Reconnect → queue drains automatically</h3><p>Back online. Deferred tasks sent to Qwen Cloud, refined, responses update in place. Seamless recovery.</p></div>
+        <span class="flow-tag" style="background: #e8faf0; color: var(--ok);">✅ Refined</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: Qwen Cloud -->
+  <div class="slide" data-slide="5">
+    <div class="slide-number">05</div>
+    <div class="eyebrow">Qwen Cloud Integration</div>
+    <h2>Real streaming, real models</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="fe">🤖</div>
+        <h3>DashScope API (International)</h3>
+        <p>Streaming completions via <code>dashscope-intl.aliyuncs.com</code>. OpenAI-compatible endpoint.</p>
+        <span class="tag" style="background: var(--cloud-soft); color: var(--cloud);">qwen-turbo · qwen-plus · qwen-max</span>
+      </div>
+      <div class="feature-card">
+        <div class="fe">🔐</div>
+        <h3>Server-Side Proxy</h3>
+        <p>API key never reaches the browser. Express server proxies requests and streams SSE tokens to the client.</p>
+        <span class="tag" style="background: #e8faf0; color: var(--ok);">Secrets stay server-side</span>
+      </div>
+      <div class="feature-card">
+        <div class="fe">⚡</div>
+        <h3>Tool-Augmented Agent Loop</h3>
+        <p>Agent calls tools (time, calculator, notes) between reasoning steps. Multi-step task execution.</p>
+        <span class="tag" style="background: var(--lantern-soft); color: var(--lantern-2);">maxSteps: 4</span>
+      </div>
+      <div class="feature-card">
+        <div class="fe">📊</div>
+        <h3>Live Routing Decisions</h3>
+        <p>Every message shows brain used (⚡ local / 🧠 edge / ☁️ cloud), tier, and capability score.</p>
+        <span class="tag" style="background: var(--purple-soft); color: var(--purple);">Full transparency</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: Alibaba OSS -->
+  <div class="slide" data-slide="6">
+    <div class="slide-number">06</div>
+    <div class="eyebrow">Alibaba Cloud Integration</div>
+    <h2>Cross-device state sync</h2>
+    <div class="sync-diagram">
+      <div class="sync-node">
+        <div class="se">💻</div><h3>Device A (MacBook)</h3><p>Conversations saved to OSS</p>
+      </div>
+      <div class="sync-arrows">
+        <div class="sync-arrow">⬆️ writeSync()</div>
+        <div class="sync-arrow">⬇️ readSync()</div>
+      </div>
+      <div class="sync-node" style="border-color: #ff6a00;">
+        <div class="se">📦</div><h3>Alibaba Cloud OSS</h3><p>oss-cn-hangzhou<br>lantern-edge-sync</p>
+      </div>
+      <div class="sync-arrows">
+        <div class="sync-arrow">⬆️ writeSync()</div>
+        <div class="sync-arrow">⬇️ readSync()</div>
+      </div>
+      <div class="sync-node">
+        <div class="se">📱</div><h3>Device B (Desktop)</h3><p>State restored from OSS</p>
+      </div>
+    </div>
+    <p style="text-align: center; margin-top: 24px; font-size: 15px; max-width: 700px;">
+      Full conversation history syncs across devices via Alibaba Cloud OSS.
+      Local-disk fallback when OSS is unavailable — the app never loses your data.
+    </p>
+  </div>
+
+  <!-- Slide 8: Track Fit -->
+  <div class="slide" data-slide="7">
+    <div class="slide-number">07</div>
+    <div class="eyebrow">Track 5 · EdgeAgent Fit</div>
+    <h2>Built for the edge</h2>
+    <div class="track-cards">
+      <div class="track-card">
+        <div class="te">📡</div>
+        <h3>Bandwidth-Aware Routing</h3>
+        <p>Classifier routes tasks based on network state, capability requirements, and latency budgets. Online = cloud. Offline = local + deferred.</p>
+      </div>
+      <div class="track-card">
+        <div class="te">🔒</div>
+        <h3>Privacy-First Design</h3>
+        <p>Privacy mode forces all processing on-device. Classifier detects sensitive tasks and routes locally even when cloud is available.</p>
+      </div>
+      <div class="track-card">
+        <div class="te">📉</div>
+        <h3>Resilient Degradation</h3>
+        <p>The core innovation. Offline never means failure — it means tools work, edge models run, and complex tasks queue for later refinement.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 9: Stats -->
+  <div class="slide" data-slide="8">
+    <div class="slide-number">08</div>
+    <div class="eyebrow">By The Numbers</div>
+    <h2>Production-ready, fully tested</h2>
+    <div class="stats-row">
+      <div class="stat"><div class="num" style="color: var(--ok);">35</div><div class="label">Unit tests passing</div></div>
+      <div class="stat"><div class="num" style="color: var(--lantern);">4</div><div class="label">Routing tiers</div></div>
+      <div class="stat"><div class="num" style="color: var(--cloud);">3</div><div class="label">Qwen models supported</div></div>
+      <div class="stat"><div class="num" style="color: var(--purple);">0</div><div class="label">Models needed for routing</div></div>
+    </div>
+    <div class="tech-stack">
+      <span class="pill">TypeScript</span>
+      <span class="pill">React + Vite</span>
+      <span class="pill">Express</span>
+      <span class="pill">WebLLM / WebGPU</span>
+      <span class="pill">Qwen Cloud / DashScope</span>
+      <span class="pill">Alibaba Cloud OSS</span>
+      <span class="pill">Vitest</span>
+      <span class="pill">Docker</span>
+      <span class="pill">Render</span>
+    </div>
+  </div>
+
+  <!-- Slide 10: Closing -->
+  <div class="slide closing" data-slide="9">
+    <div class="logo">🔥</div>
+    <h2>The edge never goes dark.</h2>
+    <p>Built for Qwen Cloud Global AI Hackathon · EdgeAgent Track</p>
+    <div class="links">
+      <a class="link-btn link-primary" href="https://github.com/ubongn/lantern-edge">GitHub</a>
+      <a class="link-btn link-secondary" href="https://lantern-edge.onrender.com/">Live Demo</a>
+      <a class="link-btn link-secondary" href="/architecture.html">Architecture</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Nav -->
+<div class="nav-arrow nav-prev" onclick="go(-1)">‹</div>
+<div class="nav-arrow nav-next" onclick="go(1)">›</div>
+<div class="auto-play" id="autoToggle" onclick="toggleAuto()"><span class="dot"></span> <span id="autoLabel">Auto-play on</span></div>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 10%;"></div></div>
+<div class="counter" id="counter">1 / 10</div>
+<div class="hint">← → arrow keys to navigate · Space to toggle auto-play</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let autoPlay = true;
+  let autoTimer = null;
+  const SLIDE_DURATION = 5000; // 5 seconds per slide
+
+  function update() {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === current) s.classList.add('active');
+      if (i < current) s.classList.add('prev');
+    });
+    document.getElementById('progressFill').style.width = ((current + 1) / total * 100) + '%';
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+  }
+
+  function go(dir) {
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    update();
+    if (autoPlay) restartTimer();
+  }
+
+  function next() {
+    if (current < total - 1) {
+      current++;
+      update();
+    } else {
+      current = 0;
+      update();
+    }
+  }
+
+  function restartTimer() {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = setInterval(next, SLIDE_DURATION);
+  }
+
+  function toggleAuto() {
+    autoPlay = !autoPlay;
+    const label = document.getElementById('autoLabel');
+    const toggle = document.getElementById('autoToggle');
+    if (autoPlay) {
+      label.textContent = 'Auto-play on';
+      toggle.querySelector('.dot').style.animation = 'pulse 1.5s infinite';
+      restartTimer();
+    } else {
+      label.textContent = 'Auto-play off';
+      toggle.querySelector('.dot').style.animation = 'none';
+      if (autoTimer) clearInterval(autoTimer);
+    }
+  }
+
+  // Keyboard nav
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      if (e.key === ' ' && e.target === document.body) toggleAuto();
+      else go(1);
+    } else if (e.key === 'ArrowLeft') {
+      go(-1);
+    } else if (e.key === 'Home') {
+      current = 0; update(); if (autoPlay) restartTimer();
+    } else if (e.key === 'End') {
+      current = total - 1; update(); if (autoPlay) restartTimer();
+    }
+  });
+
+  // Start auto-play
+  restartTimer();
+</script>

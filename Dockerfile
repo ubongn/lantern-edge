@@ -8,6 +8,7 @@ COPY tsconfig.json vite.config.ts index.html ./
 COPY src ./src
 COPY server ./server
 COPY test ./test
+COPY public ./public
 RUN npm run build
 
 FROM node:20-slim AS runtime
