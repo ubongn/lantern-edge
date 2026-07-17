@@ -190,6 +190,36 @@ export function App() {
           : null
 
       if (!complete) {
+        // If the policy deferred this task (offline + cloud needed), queue it
+        // for cloud refinement on reconnect — don't show a scary error.
+        if (decision.deferred) {
+          const task: DeferredTask = {
+            id: assistantId + '-refine',
+            prompt: clean,
+            messages: [],
+            createdAt: Date.now(),
+            assessment,
+            localAnswer: '',
+            status: 'queued',
+          }
+          queueRef.current.enqueue(task)
+          setQueueVersion((v) => v + 1)
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    streaming: false,
+                    content:
+                      '⏳ No edge model available — your request has been queued. It will be answered by Qwen Cloud the moment you reconnect.',
+                    deferred: true,
+                  }
+                : m,
+            ),
+          )
+          setBusy(false)
+          return
+        }
         const reason = !gpuOk
           ? 'WebGPU is unavailable in this browser. Use Chrome/Edge desktop, then load an edge model.'
           : decision.brain === 'cloud'
