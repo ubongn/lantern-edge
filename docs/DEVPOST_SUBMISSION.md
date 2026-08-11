@@ -60,7 +60,7 @@ https://lantern-edge.onrender.com/
 https://lantern-edge.onrender.com/architecture.html
 
 ### Video
-[YouTube/Vimeo link — ~3 min demo]
+https://youtu.be/rEMwMNYfXf0
 
 ### Open Source License
 MIT
